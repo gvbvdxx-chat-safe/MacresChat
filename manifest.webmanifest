@@ -1,0 +1,17 @@
+{
+    "background_color": "#32593a",
+    "description": "Online chatting app that does not require any accounts to be created, a modified version of Gvbvdxx Chat.",
+    "display": "standalone",
+    "icons": [
+		{
+            "sizes": "256x256",
+            "src": "logo-png.png",
+            "type": "image/png"
+        }
+    ],
+    "name": "Macre's Chat",
+    "short_name": "Macre's Chat",
+    "start_url": "/",
+    "theme_color": "#32593a",
+	  "version": 2.0
+}

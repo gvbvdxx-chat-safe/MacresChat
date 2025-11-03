@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html style="font-family: arial">
+  <head>
+    <title>Macre's chat</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="favicon.svg">
+  </head>
+  <body style="background-color: #32593a; cursor: defalut">
+    <style>
+      .inputText1 {
+        resize: none;
+        font-size: 20px;
+        width: 30%;
+        height: 5%;
+        border: none;
+        background-color: #213826;
+        color: #3bcc58;
+        border-style: solid;
+        border-width: 5px;
+        border-color: #427a4d;
+        outline: none;
+      }
+      input[type="text"] {
+        resize: none;
+        font-size: 20px;
+        width: 30%;
+        height: 5%;
+        border: none;
+        background-color: #213826;
+        color: #3bcc58;
+        border-style: solid;
+        border-width: 5px;
+        border-color: #427a4d;
+        outline: none;
+      }
+      .sep1 {
+        border-top: 3px dashed #6b6b60;
+        height: 20px;
+        margin-top: 20px;
+        outline: none;
+      }
+      .roundborder {
+        border-radius: 2px;
+        outline: none;
+      }
+      .profile {
+        outline: none;
+        background-color: #42694a;
+        border-radius: 32px;
+        border-style: solid;
+        border-color: #314034;
+        border-width: 1px;
+      }
+      #screenCaptureDiv {
+        position: fixed;
+        top: 0;
+        right: 0;
+        image-rendering: pixelated;
+        background: grey;
+        border-style: solid;
+        outline: none;
+        border-width: #868e96;
+        border-color: #4c6ef5;
+      }
+      .fullscreenView {
+        outline: none;
+        width: 100%;
+        height: 100%;
+      }
+      .defaultView {
+        outline: none;
+        width: 400px;
+        height: 290px;
+      }
+      .flash {
+          animation-name: flash;
+          animation-duration: 500ms;
+          animation-iteration-count: infinite;
+          animation-timing-function: linear;
+          outline:none;
+          /* transform: rotate(3deg); */
+          /* transform: rotate(0.3rad);/ */
+          /* transform: rotate(3grad); */
+          /* transform: rotate(.03turn);  */
+        }
+
+        @keyframes flash {
+          0% {
+            color:black;
+            scale: 1 1;
+          }
+          50% {
+            color:white;
+            scale: 1.2 0.8;
+          }
+          100% {
+            color:black;
+            scale: 1 1;
+          }
+        }
+    </style>
+    <center>
+      <h2>Macre's chat</h2>
+      <div id="screenCaptureDiv" style="width: 400px; height: 240px" hidden>
+        <button
+          style="height: 20px"
+          onclick="
+			if (document.getElementById('screenCaptureDiv').getAttribute('style') == 'width:100%;height:100%;') {
+				document.getElementById('screenCaptureDiv').setAttribute('style','width:400px;height:290px;');
+			} else {
+				document.getElementById('screenCaptureDiv').setAttribute('style','width:100%;height:100%;');
+			}
+			
+			"
+          class="roundborder"
+        >
+          view fullscreen</button
+        ><canvas
+          id="videoRecord"
+          style="width: 100%; height: 90%"
+          width="400"
+          height="300"
+        />
+      </div>
+      <div id="usernameSetup">
+        <h3 id="connectingState"></h3>
+        <div class="sep1"></div>
+        <h3>Profile</h3>
+        <h4>Username:</h4><input
+          type="text"
+          id="username"
+          oninput="typeSound();"
+          class="roundborder inputText1"
+          value=""
+        />
+        <h4>Profile Picture:</h4>
+        <input
+          type="file"
+          id="pfpSelect"
+          onclick="clickSound();"
+          accept="image/*"
+          onchange="setPFP(this);"
+        />
+        <img
+          style="image-rendering: pixelated"
+          class="profile"
+          id="profilePreview"
+          src="unknown-user.svg"
+          width="32"
+          height="32"
+        />
+        <h4>Color:</h4>
+        <input
+          type="color"
+          id="profilecolor"
+          oninput="document.getElementById('profilecolorexample').style.color = this.value;"
+        />
+        <b id="profilecolorexample" style="color: black"> - Example Username</b><br /><br />
+        <div class="sep1"></div>
+        <h3>Server info</h3>
+        <select
+          type="text"
+          class="roundborder inputText1"
+          id="Server"
+          oninput="window.server = this.value;typeSound();"
+        >
+          <option selected value="serva" title="Server A">Server A</option>
+          <option value="servb" title="Server B">Server B</option>
+          <option value="servc" title="Server C">Server C</option>
+          <option value="servd" title="Server D">Server D</option>
+          <option value="serve" title="Server E">Server E</option>
+          <option value="servf" title="Server F">Server F</option>
+          <option value="servg" title="Server G">Server G</option>
+          <option value="servh" title="Server H">Server H</option>
+          <option value="servi" title="Server I">Server I</option>
+          <option value="beta" title="Beta Server">Beta Server</option>
+        </select>
+        <div class="sep1"></div>
+        <button
+          id="join"
+          style="display: none"
+          onclick="
+				if (document.getElementById('username').value.length > 3) {
+					if (document.getElementById('username').value.indexOf(' ') > -1) {
+						window.alert('Usernames cannot have spaces, due to the use of admin command support.');
+					} else {
+						document.getElementById('usernameSetup').style.display = 'none';
+						document.getElementById('chat').style.display = 'block';
+						start();
+					}
+				} else {
+					window.alert('Username must be more than 3 characters.');
+				};"
+        >
+          Join!
+        </button>
+      </div>
+      <div id="chat" style="display: none">
+        <button onclick="window.location.reload();" style="position:fixed;top:0;left:0;">
+          Home
+        </button>
+        <div
+          id="messages"
+          class="roundborder"
+          style="
+            resize: none;
+            font-size: 20px;
+            width: 100%;
+            height: calc(100vh - 200px);
+            border: none;
+            background-color: #488554;
+            color: #00ff33;
+            overflow: auto;
+          "
+          disabled
+        >
+          <p id="messagesP" style="float: left; text-align: left"></p>
+        </div>
+        <br />
+        <br />
+        <input
+          type="text"
+          oninput="typeSound();"
+          id="typedMessage"
+          class="roundborder"
+          style="
+            resize: none;
+            font-size: 20px;
+            width: 30%;
+            height: 5%;
+            border: none;
+            background-color: #e0e0e0;
+            color: #696969;
+          "
+          value="Message Goes Here"
+        />
+        <button id="Send" class="roundborder">Send</button>
+        <button
+          id="Clear"
+          onclick="messages.children[0].innerHTML = '';clickSound();"
+          class="roundborder"
+        >
+          Clear Chat
+        </button>
+        <br />
+        <br />
+        <button
+          id="uploadImage"
+          class="roundborder"
+          onclick="
+					document.getElementById('imgUploader').click();
+					clickSound();
+				"
+        >
+          image
+        </button>
+        <input
+          type="file"
+          accept="image/*"
+          onchange="uploadeIMGFile(this);"
+          hidden
+          id="imgUploader"
+        />
+        <button
+          id="uploadAudio"
+          class="roundborder"
+          onclick="
+					document.getElementById('uploadAudioFile').click();
+					clickSound();
+				"
+        >
+          audio
+        </button>
+        <input
+          type="file"
+          accept="audio/*"
+          onchange="uploadeAudioFile(this);"
+          hidden
+          id="uploadAudioFile"
+        />
+        <button
+          id="uploadVideo"
+          class="roundborder"
+          onclick="
+					document.getElementById('uploadVideoFile').click();
+					clickSound();
+				"
+        >
+          video
+        </button>
+        <input
+          type="file"
+          accept="video/*"
+          onchange="uploadeVideoFile(this);"
+          hidden
+          id="uploadVideoFile"
+        />
+        <button
+          id="DUFile"
+          class="roundborder"
+          onclick="
+					document.getElementById('DUFileUpload').click();
+					clickSound();
+				"
+        >
+          any file
+        </button>
+        <input
+          type="file"
+          onchange="DUFileUpload(this);"
+          hidden
+          id="DUFileUpload"
+        />
+        <button
+          id="Emojis"
+          class="roundborder"
+          onclick='
+					document.getElementById("emojiSelect").style.display = "block";
+					document.getElementById("chat").style.display = "none";
+					clickSound();
+					loadEmojis();
+				'
+        >
+          emojis
+        </button>
+        <button
+          class="roundborder"
+          style="background-color: #5e5e5e"
+          onclick="
+				if (window.notifyEnabled == true) {
+					window.notifyEnabled = false;
+					this.style.backgroundColor = '#5e5e5e';
+				} else {
+					window.notifyEnabled = true;
+					this.style.backgroundColor = '#e0e0e0';
+				}"
+        >
+          notify me
+        </button>
+        <button class="roundborder" id="shareScreen" onclick="startCap();">
+          share screen
+        </button>
+      </div>
+      <div id="emojiSelect" style="display: none">
+        <button
+          onclick='
+				document.getElementById("emojiSelect").style.display = "none";
+				document.getElementById("chat").style.display = "block";
+				clickSound();
+				'
+          class="roundborder"
+        >
+          Back
+        </button>
+        <hr />
+        <div
+          style="width: 100%; height: calc(100vh - 120px); overflow: auto"
+          id="emojiContainer"
+        ></div>
+        <div
+          hidden
+          style="
+            background-color: #15e64d;
+            border-color: #23a646;
+            border-style: solid;
+            border-width: 2px;
+            color: #e6ffec;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            margin-left: -400px;
+            width: 800px;
+            height: 200px;
+          "
+          id="EmojiAddNotice"
+        >
+          <h1>Emoji Added!</h1>
+          <p>
+            The emoji code is put in your chat message.<br />Click back to go
+            back to the chat.
+          </p>
+          <br />
+          <button
+            onclick="document.getElementById('EmojiAddNotice').hidden = true;clickSound();"
+            class="roundborder"
+          >
+            Ok
+          </button>
+        </div>
+      </div>
+    </center>
+    <div id="uploadingfile" hidden>
+      <style>
+        /* The element to apply the animation to */
+        #loadingCircle {
+          width: 50px;
+          height: 50px;
+          border-style: solid;
+          border-width: 5px;
+          border-radius: 50%;
+          border-top-color: #b2f2bb;
+          border-bottom-color: #b2f2bb;
+          border-left-color: #2b8a3e;
+          border-right-color: #2b8a3e;
+          animation-name: spin;
+          animation-duration: 500ms;
+          animation-iteration-count: infinite;
+          animation-timing-function: linear;
+          /* transform: rotate(3deg); */
+          /* transform: rotate(0.3rad);/ */
+          /* transform: rotate(3grad); */
+          /* transform: rotate(.03turn);  */
+        }
+
+        @keyframes spin {
+          from {
+            transform: rotate(0deg);
+          }
+          to {
+            transform: rotate(360deg);
+          }
+        }
+      </style>
+      <div
+        style="
+          opacity: 0.5;
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100vw;
+          height: 100vh;
+          background: black;
+        "
+      ></div>
+      <div
+        style="
+          border-radius: 10px;
+          width: 600px;
+          height: 400px;
+          position: fixed;
+          top: 50%;
+          left: 50%;
+          margin-left: -300px;
+          margin-top: -200px;
+          text-align: center;
+          line-height:180px;
+          background: white;
+        "
+      >
+        
+        <b style="color: black;font-size: 30px;"> Uploading File... </b>
+        <div style="line-height:20px; color:black;">
+          <span>
+            Notice:
+            If your waiting a while,
+            it might mean the uploading server has gone inactive,
+            please wait a couple of seconds,
+            and it should start right back up!
+            
+            Also note that the server is not that powerful, and may not accept
+            very large files! If so you might crash it for 15 seconds, use another
+            upload service if your linking larger files, small videos, audio files, and
+            text/zip files will most likeley work.
+            Not everyone may see the server respond instantly, its not a high end server!
+          </span><br>
+          <center><progress hidden id="uploadFileProgress" min="0" max="100" value="0" style="width:100%;"></progress><div id="loadingCircle"></div></center>
+        </div>
+      </div>
+    </div>
+    
+    <div id="mcOutdatedNotice">
+      <div
+        style="
+          opacity: 0.5;
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100vw;
+          height: 100vh;
+          background: black;
+        "
+      ></div>
+      <div
+        style="
+          border-radius: 10px;
+          width: 600px;
+          height: 400px;
+          position: fixed;
+          top: 50%;
+          left: 50%;
+          margin-left: -300px;
+          margin-top: -200px;
+          text-align: center;
+          background: white;
+          overflow:auto;
+        "
+      >
+        
+        <b style="color: black;font-size: 30px;">Macre's Chat is outdated!</b><br>
+        <hr>
+        <span>You really should not use Macre's Chat anymore, Random Rants is newer and better than Macre's Chat.</span><br>
+        <b>Random Rants has:</b><br>
+        
+        
+        <span>WebRTC streaming - Avoid low quality screen sharing/camera sharing and high CPU/GPU usage.</span><br>
+        <span>Website customization - Customize the theme of the website to fit your personality, or make it better for your eyes.</span><br>
+        <span>Anti HTML hacking - Prevents people from directly inserting HTML into Random Rants to hack you.</span><br>
+        
+        <button class="roundborder" onclick="var a = document.createElement('a');a.href = 'https://randomrants.glitch.me';a.click();">
+          Start using Random Rants
+        </button>
+        <button class="roundborder" onclick="document.getElementById('mcOutdatedNotice').hidden = true;">
+          Continue using Macre's Chat
+        </button>
+      </div>
+    </div>
+  </body>
+</html>
+<style>
+  button {
+    border: 0;
+    background-color: #e0e0e0;
+    font-size: 20px;
+    color: #696969;
+  }
+  button:hover {
+    background-color: #f2f2f2;
+    color: #696969;
+    cursor: pointer;
+  }
+</style>
+<script>
+  if (!window.errors) {
+    window.errors = {};
+  }
+</script>
+<script language="javascript" src="lz-string.js"></script>
+<script language="javascript" src="FastIntegerCompression.js"></script>
+<script src="peerjs.min.js?n=1"></script>
+<script src="audengine.js?n=1"></script>
+<script src="data:text/plain;charset=utf-8;base64,d2luZG93LmVycm9yc1siU2NyYXRjaFRlYW0iXSA9IGNsYXNzIHsNCgljb25zdHJ1Y3RvciAoKSB7DQoJCXRoaXMuZGl2ID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgiZGl2Iik7DQoJCXRoaXMuZGl2LmlubmVySFRNTCA9IGA8Y2VudGVyPg0KPGltZyBzdHlsZT0iaW1hZ2UtcmVuZGVyaW5nOnBpeGVsYXRlZDsiIHNyYz0iZGF0YTppbWFnZS9naWY7YmFzZTY0LFIwbEdPRGxodWdIYkFQY0FBQUFBQUFBRUNnMEFEQXdNREFvSEFCc1RBQlFRQndBSkZRQUxHeFFBRWhrQUZ4d0FHaFFORkJRVUZCd2NIQVlSQUNFQUhqRVpEQTBuQUE0MEZUY21BQzBpQ1FBT0lnQVFKZ1VXS1FJVU9nRVNOQlFjSnlRQUlTMEFLU2tBSmpZRUxEVUFNVGtBTkJrbU9CWW1LU1FrSkN3c0xEWTJOanM3T3lzdE1FVXVCRXMxQTFVNkJuRTVIRUlBUFZjWkwwd3ZKbk1zTWtFZkV4ZEhBQnRWQ2g5Z0FDUnZBRjFGRFd0TEFXUktEM1pVQkhsY0YydE5DMjlZSkg5aklnVVhVREE3U2dnYmFBa2VlRXNBUlVZQVFGTUJURndBVkZjQVVXTUJXM01mUjMwalJHc0FZbTBKWlhRQmEza0JiM0laYTM0QWRIRXJhenRFVVQ5RFNVTkRRMHRMUzFSVVZGdGJXMFJOV1dOalkyeHNiSFIwZEh4OGZISjJlMmRzYzE5bGJZdzRONGcrTElsY0I0eE1IWXhURkl4aUFKUnRFcGh5R1l0b0ZJeEVLSUZTTDQxdEpKMTZKcDk4S3BwMklJOTFPYUYrTG9rYlc0d3FTb3NxU1l3aFZZMDRUSXNXWm9FQ2RZWUJlNHdIZUl3T2JwRXhmcEpNVENxQUFDK09BREdXQkRhbEFEeTJBRWphQUVUT0FFM3JBVlQvQUUvd0FLT0JNNmVIUFArckdmbW9PcW1LUWF5T1NLK1JUYktXVmJhYlhhU1BYcmllWXJ5amFyMm5kTUdxZGNXd2Z3c2hoZzBsbkF3amxBOG1waEFvcmhFcHR4SXN3eFF1MGhVdzNSWXk2aFl4NGhrMi94ZzA5SXdBZ1l3TGdwSWRncDRvbFk0c2hwQklpb1NFaEl5TWpJZUlpcFNVbEp1Ym02aW9xTGUzdDd5c2g4YXdnTXEzaXMrOWxNMjNsc3FocGRMQm10ck1yTmJIcE4zUnROL1R1TnpQc2VMWXYrRFZ1OGFBd04yejJjckt5dGpZMk5IUjBlVGF3K2ZleXUzbTErM20xdmYwN2ZiejdQLy8vL24zOHZMdTQrelk1UUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUNIL0MwNUZWRk5EUVZCRk1pNHdBd0VBQUFBaC93dEpiV0ZuWlUxaFoybGphdzFuWVcxdFlUMHdMalExTkRVMUFDSDVCQWtCQU13QUlmNGdRM0psWVhSbFpDQjNhWFJvSUdWNloybG1MbU52YlNCSFNVWWdiV0ZyWlhJQUxBQUFBQUM2QWRzQUFBai9BSmtKSEVpd29NR0RDQk1xWE1pd29jT0hFQ05LbkVpeG9zV0xHRE5xM01peG84ZVBCZ0dBSEVteXBNbVRLRk9xWE1seUpJQ1hMV1BLbkVtenBzMmJPQisrM0ptenA4K2ZNeThJdlFDMHFGRm1PNU1lWGNxMGFjU2hRcDFLalptVTU5U3JXSmNLUlRRMHE5ZUtTa05XdGZxMXJGbVdReEZ4alpvVjZsbXhZOGNpalV2MnJkMjdITk9xN1hvVkt0RzNkQU1MRG91M3NPR0pXOVh1WmR2VUwyT3NnNnNHaUV6M3NPWExDeE1yWHZ0WHE5N0hVaWtmUUlEQUFsUUxDQTVNcGl3U3MydlhlamR6N3Z6VHIyTFFTMWtmY013YndlcklyNE1mamkzYmJXM2lhNXV5Qm5EQTlJVU1RQ3BaeXJSSms2VktRRElNUlVCWnVQZTdtbVV2LzhaTjAvWm12a1lEOCtGVEZZSFFESmM4Z1pwUG43NG5TejZFL2c3OHZiL1o4T0xOaGhOVUFhTDNrMkIvRUVMSUh6dnRka0Y4OVVVWUlSQVhXUERTQVB6NXAyRmZBQlpvWUV6bWlmZGhUb01wcUNCN0FRZ0ZoSVFzMnBmZkFSZFd0dUdNalhYb0lYa3BFUmpnZUFkR0JvaUpoTlN3bXdhZnRHaWtKUmR3QjhBQURjUkY0NU5IMmJpamNTdUZPQ1Z0TnkwSGdDQkFZbkRCaWthMm1JbFFPekhwSkpSbzlpVGxqcHhWaWR5VkpHb0p3QU9EbU9nbEptRzJ1SWwrT3pXQW9WeHBCbHJlbW15aXg5dWhXRHFrSTV2bkpVcVZuRHZKWU9jRm11VEpvaVprbGltam9KeWlSV2loaUlaNmFHWnZNb3JqU3BCVzlTTWhJMXhnaWFVU1l2K1NLWENkMW9yU3A2WTZscXVvQmkzS2FIR09xa1FYQVJMSVVJTU1rZEdnNEFRWEJBRnJoSmRjZ01GeXRsWkxFcTYvWnZ1cnFLVnVlK3BKY1VuUVI1MG1Cc0tlWUlVUU1zTUZQanhiSDRVd3NtYnR2QjExcSsyOTl5S0tMN0RCbWtSWGdrQUNlUzVkZ1JEaWgxQ2J1QXVLSjN6U2RZSURWZEVyTVViMjdtdXh0OWhlMlM5Si93YnNNUTJCRlR5SVVNNjZLK3NGZ1dHeENoWVJUK3d5WWhkWWpNek1BYzVzTXpLSzBielp6VGhmbk8yM0lBWFdoOGNlTTBoWERYVXltNEY4ejFLbzVGZ21yQ0sxQ1MyL2JEVkRGY3ZHODlaY2Q5MjF6OTZ5RkRMUkFROFNXWW9QUHJ2bkJSdlFwWVhVcTJ6eEoweFgxNDJRcjR6YW5NamVYZS8vemZmTWZ0L3NkK0E5ZysyaDJIRkpTbmJBbExtblFTZXdCaUV0Q2k4MVVJVVdWbEFSTmR5clRGRzEzYURqelNiZ2crczllQ0trbjQ1NjZZRHJiTGlJR3djZDd1S01ueTFVSlpaeUl0UVZUVkxCK2U5U2EvRTU2RmVMUGpveXF5UFB1dktvSSsvODZvSHovZmZyaDZNYTF3TzBBOG1hZXhkd2txZmtGMlJ4QWlyQWwxL0M4TVJMYkh6ZXp5dmZ1dlROSjkvOCs4a1hUdjF0UUg4VTJLcTBHMjM3bDJIcWhGQ2lzSVh5R2RBSzZFdWZ0ZGJIdnZqSnozUU9oRjc3NHVlNisvSEllb25MSGlHUXBSdWg0S2xGbFJBS0Z3eG93RlEwcVM0S1hHRFdkcFE2NXNIdmRQUmpudnVhWjhGR3hVNS9nUUVZMlFhMnZlZEFUa0tlME00UC8waElRczhSSm9XMll1Q3Y2QWZERjVidWhUTzBXUTB2aU1HNERJMW9QR1FOMmtvV29SQmVvQXRFTE44V1RwQkFKS1pwaFEyVW9QeWd4enJDVVhCNlU4eWY3QUpEZ3orUWl4QjhrRUNxQU5DcUMyUWlRcGk2UUJUQ3lEbFVXSUVFWnpJanB6NlRzWjI1VUhYTGF5RWtDVGZGNUxSa2o1UnhBQWxJNEFCTlVrRUVGOUNBOStiamlmeUlnSHhoVElVVnFDWVlSUXFLa1doMDVOYm01N1ZhMHJLU2xrUWNKZ1B6c0xFRXdFcytDTVY4d09lRk1HTGhCSE1iakN2UkJFc2wxcXlXUE1zWk5LV0lTem5pY0pkeG1jTDU0dEpIWjQxSmtDUVUzd21wdFV3YXdkSm1zY1JsenRTSnYwZGhzeXBUV0FVaTQwS0NLd2pGRXRvUmdTcUFwLytGS1VCc01BUFFKS0RLNlo5em9yT1I3RXhvbXk3NVRnZWM0SEp3TStKWWZQY0RxQlJUYXFqQUFoWCtPUmdIbE1BRUlKMG5DZ2thbk5nTWhXZnBWQ2lvRUxwUVhjckpvUkF0SHlwTU1JQUJjSEtURHQwQ0trQXB5Q3hvYnB5RGFRQUpRRXBVa0NhVHBQMHg2TTFTcWxKK09aTmY3b3dNVE45R1NMaHRnYU1YMG9JVVprVVpteGIxcTFodERWSkxtcGlUY28ybFRaM05CWkR4MUhaR2RTeFRQU0JPSGRBQVA5VlVOUHNKVEVBLyt0V3ZEblNzc0luWmVMckdWSlZDQmFVWnMrWTFkMUtDbUpJUUN5SjlaMkFhd05lK2ZoV29ZZ1VzWnBSNlZzR21GV05yN1d5K2J1aVNxbGdoakZuWXBtVGp3cVNoV3RheWthV2JaamZyV2FIL1FCT3Q2andzWWJFMW9wUlV4WGNHMUFJclYxc21UVmIydFVVOUFVaFZlOFRaR29hem5mWHNaMkZuMjFvbVZyRWRxY3JtZnJjRmlXS3lwalZ0Z0NhSmVnTGxJaGU1bUpXdGM1OWIyOURlVnJyVHhaOTdyY3RiN0daM0p5VDRIU3Fva015azJMUUVBRDd1ZVFkTTRLS0dWYjNyeFF0MGR4dGZmazF6WnJIc0xiaktsQXE0VlNHOStDMndnVFdzNGRpT05NRnYwVXgxcDFuWSs1bjF3ZW0wNzBhcVVrQXJIRGpER2k2QkEvN2sycSthbDhORzNSU0k3YkpncitIMmRTZCtNRnZodXl1RzdtUUtIdDZKQThoTDRQNENRTUE0TGlxR003dmpFTGQzdnU5dGNKQ0ZqRkFKY3l5VG5ReXptTWZjU1JJNGVVbFFqdktMcVZ6bHM0Z1kvOHRzOWZHUEw3WmxMaE81eUZVa2JtUnFXbU1tbjNmS2JWWndXVWM4NURvWCtyT0dSdkdkOGV4YlBVTXF6Wll0d1pUWkhPaXZ2SG0ramhGdFV4Tk5ZclNxR0NPT2Z2U0FTVERwU2dzYWYwdk45TmJtUEZvNEMvblFGdlB5SEVQTm1qNkh0Sk9UUm5EZE1NbmU5cWJhTDlGVktLY1Z2V2hHbzRUV1dnSXZwSGE5Mmw2aitxREFYaldyZCtYcVYvOVkxcVZGZHFoZlJtdjJOZ3F4dXBVMk93OUw2RmNQR1d6WW5yVzJteTJ4WFRMSnVHRWRqblRMWGVocW56dTN2REUzaE9mODZZeXNXOC8wb2d3SnFLQ0ZMYVNDRmExd3hTK0F3WENHbytLdnAzNjJ2cWQ5bzNyVE84dUdTL2RpLzczTGVRbW1BUVJ2eGNJYlR2S1Nad0hpRWY5ZmpMNzNYV3lmblRUZjFwNTJ2eS9DY2NsYWl5NGx3RUlyU3M3emtydkN1N29HVDNpR3ZkdVd4N3E2TUxlejBYOUcybzNYbkxXYjNHZ1owUlFYQjJUQkZUM1Blc05OT1BYL21JZmxLNyszaVVlYzlFNHZuZWxOdisvVEIwNkZMRlFoS2ZtVkdtWnRSWmVSYTczbndVQmcxeTBkYnNTdXZNVFVCVGZSVTIxQldjOThJVThIUUJYZzl2QXlTUzBWZS8rT2JBT3o4N3Z6dkJYRC9YQkxOSzZvWVEvKzE0V3ZjOS9mZTNadGtjY3Y2bWIzWEhhaU1yaFZSV3BiUUxsd1pLUmRpVnJCOGlUL0Jjc2lyeElxVldUMFJWZDY2Qy8rZDRyTGR5QzhnVXhTcU1CODVpZXorVHEyekI1djMvZ240NTdocWZDd1QxQlBrYzlEMjk0c2x5Ly9iMHhQL0lrRC9rYk1TSDVXQUE2WTFVNkI0YjlJaXQyejNvcTN5LzRtM0llSTkzOTljVzZGU21OaEYyeVZwSDVmNFdoWHNWb1laZ0lrcDFxb29IWDFsMGhHa1g5WVUzNW01MzhXK0NhcUZvQ3dWa09PWVJmWWxHU2dsbmlwWWxNbjBIYW9sSGtBMEFCWTEzQW45eEpWMEhPc1lILzNkeHdTZUJEN0oyZUhvbFlYZUNQQUozd2NXSU5tZ1UxVVlBVzVKb0xJdG1SRHFBVVZKa1pWa1FVbDF3cGwwbkMvd0FvdUZuMU9NU29GY1lPS0puZ1hLRjNTMW9NNHVGYkRCNFFGaUYvTmQ0Wm9tSWJNSnpWVVlJVGF0bVJUWUFWWmdFcFZ0UXJNZFFJOE56ZFlVQVZKMWx3Y3dpMGFhRzVkQ0lhQ3AzVHVCV1NMd25sTWtSUUZWSWNHLzlTSGJuZ2hUQ0plbUdWY0p6QUZWWUFGYytpSXdWVVZKWmlKVmpBRlp3YUJWb1lvZ1JoelhZaUtuQlp0MUVSbnZxS0l1ZkVTRHNDSkpOUjhVMkFDSmJCSnVyaUxteFJnSUZWZWMvTlFWVkFGVm1BRldLQ0pXWkFGV2xCd09vVUtxSkFLU3dnOExjaDZ0TWlKa0NndmdVV0lwOGlGL21kK0Z2ZzErMklsVkZRV1NYRUMxWGlPaEpRVUJSZU42TGdLcUlCVndOV094clJIMzBHQjJ4aGQzUmgyZ0ZoTCtMSStzSmdlTzNGYThqaVFHQlVYUW1VQ0pTaUhCdWVJZDBpUWhMUm1NNWlOOXlpSStYaUtyRGhOclZacy8xZ1VqT2lRQXptTlhlVlJtTGlKd09OZEpNQ09IZ2s4ZWhkMFQyS1BFL21GcHZpU1lVZCtHTk4rTDRHU0tmL0ppU3VKU1VKVkFwL29YNDJZa3daMFZLOEVmaklKa3hkNWxQbzJmRFlKQUVLSmpsbVFPU2VRaTBVb0o2MzNsT1VqZzVSbVRrYXBsRnpvbFJySWxHZWhaRmpwa0ttQUNscXdoN2RJYXBBU2oyV3BYMzdZa2wwSmxuVDVrbU9YZGtmQldHLzVsbWlwbGxNNVpkdTFsNy9qWFVWWmw0WnBtSGRwaytZb21JeHBWU0RwQURqSm1MR25lUnFpaFlkNW1hOUdQWWNYSnkvaGxvMHBtQkkxaTU4SlBHUkVtVW5sa3BocGNXV0htU3NWTm1NWmtLUEptTlVIQUFJWm0zQWpQS1paajBpWG12dzNpS3lwTWFMekliNjNpRHVSQlI2NUJjT1lCVUZwbTZGcG04RERYR2VralY0WmswaHBtVE1KbklNNG5IbTVFMVNGamx1d1N1bEZXU2YvWUFWMHVKZVQrUksxNlp4U3Mzc3M2UjJIa3BvWnFJcHpHWWprbDUxVGtSVGw2WWlwd0lmTDRWQlhpWlhOcVo2L2cxV1drWjJvT1pIeFdYeldLV1FaaDVmYmVaTzB1RjlWU1JjT2tKNHBlWjYwS2FDL3M1TUZhcUNZS1owVWVhQXJoMjZieVpsTzZZamROWXBQdHBZcUNnQU84SjhPV1pvdU9wQm9xVk9SeVlrRUttOVlTQkFMNm8zenFZcGVTYUozNFhoMXFKVncxM2JBa3dwYmdBWCtGQmN3S284WWFxR0V0QVZVOEpkd1JRWEx5WWxheVV3L0dvQWc2cVU5NmpVdVY2S2MyUUIxS0tQbG1LVWtSS1dZOWFUb0dLQjFLRDYxaHFXMHlIVzVTVlpkcXFCMSthWG1OcVo0UVpaaHRBV1lOUUJUb0thRXBFcEowUUEzeW9sMi82cDRkWGhJcVZJQ1ZyQ293Tk9HZDBwV2RCbW1TbmVVcnVpZ3NRZ0FjVWRDUmdvQVZKQ2Z0SmdGNHhSUEF5bURva2xJUUZjVlFqVmplalVGcGxvK2picVZ1cG1ubTNxWm1ocE40VWltUGJFVGdRazhSam9BLzZrRlZUQUZ5cFdMdkRpUytjbWVBR0NvT0xvVGkwZElLQWlxVnFCVDBuZ0NHRWFvMHNvNVd3b2xJb3FLOERtdUdQbXJudnFwaTFrK093bXF0MWtDTFRvVzQ4TTVJdVdadExpU2locEdxTUJjQUdBQ3hrbEk0bk5tSi9DdGNuZXByOUdydjhhYmhXYVgvUWlzd2ZvU3FnbzgwSnFoYkxoSERWQ2JyQ3FQcW1XdjNJVlZEdENkSklTV2NKTUtXTUN2UytLbUVSV1hCV1d1T0tpd0MzdVA2SG9ZTzhHeFdwQk0vLys2Q3RjcUo5V0tDbnFJanJpNUpMWEtPY3gxa210cUJiM2txSnhUaGI5RlFqK0xxNmVKb0xvS3RSUFpzT21xSEJDYnBGaFZtMmlLU2Ewbm8rdEtpNVlLQUY5YlBtSDdaR0pVQlNhUWdPeVlDdnlsWFNTVWVWd2F0ZURtc3ZzMnRhMG1mVmY3TzJVYmoyWDdFaVhRZHNrWXVJSmJwVTcyTnROb3B1Y29VaWdyTlNBWnNhdkF0dkFhR1Exd3M3QzN0U1ZnUU5BYW5YSUxiWFQ3c3ZSNXQzZ3J0dHcxTjl1Rm9TOHh0a1RVdHcxQVBuTkRzSjI0RTR1YWZZQUtOemtyR1BacXBGSXFOWkdsdVJxSXNHQzZ1YTFZazVleEUyTTdYQU1RbEVCSHVWVzF0VkV6WExrYlJtRjd1VVhVa1JZV3FmblpyaUJidlFaN3NBdnF1MkI2aXFEL083d3ZFWmpRV3EzdW1FeU82NGdvU0l4NlNZc2k5YnlQT3pmbXV3b2dPUllrTUFWWTBLNFhBcU5aTURlcm02VGpWSlM2NnIzZis3bkNpeG5DU3EvNHhUbGxPd0JCbTBwaHhaNERFS0ZKc2FncktiMlBONmgvcTd4YmtHVHBLemNKWEtrcXV5RmFhRllHeXJMU1pzREdKcjVtR3p4SmNiTWdQTFB0T0xGcytSSVBYRDZIUzBRYnl6a29tTDRsU1UvTFdiWnFpcUdMTks0bi9JMHhGNVpvTjN0K0N6Y3JHWmhvNnNEeUNIVGpwTHhoSklQRHlqbVF4NTF3MDdlaFNrUllnR0cxMmFnK2pMTWpUTUpHL0o1RjU1djBwY1Fyak1BdkVhb3lPcjlBVmNhTXVtWWMrN2JVS3FwOUFqZjFLOFZWbFFvNTI1MHlpTGkvazdsRmpNTDMvN2lQZm5lZEsxVzFYakc3SE5XZHB1dTZWVFd4N1Z1SDQ1UzlDcHkzUEZzVmkydEFvOXFxcXpESjVjTlJ0Y0tuZTBxZFErYkl3TmtmZmZ5NFJPckNJVXlRSnJza25KZ1VSRlRGVXNPdmVSeEdXaEJXRVJ1MlpWeTJxYXpLaC9tZUxBdGFJMEdBTmFITHEvQ3pYNHloaGp5UW1BeWhkVGczaTRxZnE5QzNHSnk0VGJpZXRjdzVSSnhFeUp6TXEzbXUyTm5NaUdJVEZSek5zeXZMNyt5UXQzekRBN29UUVR1YlVvT20vOXVPVFp1Q0ZmYXpwQ3kwWnl5WGFkRzU5TldsMUFiSkRURjZHK2tSSFhtZUExMFZuSXlPMTF6Umo0alByenVqZHBnVW9WeWtuaWpQTDJGQXhxeENCNDNRMjBodEprRjhEODBSNnVpT3NRdzNXRFcvQS85cHNoL053enNocmV3cHZaR0YwYlRJcjZjMVRyWGF0T3FUbENqZHArdWNoV1Q0Rk9YbnNCVGgwVEI5SWIrRHBsazh3Mk1CdjZUSnhWbDVaQVdiMHc1cHVnNHNVbGJjMVU2YnlBU01tT3RzbnhKaGowNDlFWHU4eFNPZHRJbWFrL3hxeDJRTG0xdWR0MVZCcVRxcFhlTWtyV2o2TXVsODFMNUtYVWU4MUFuQjFtMGRFVEs4Q3RCc1ZTeVdralRzaU5OWTFmU3JsM0FkMXg1WnV5ZWExKzFwMHVkOG1OaVpnL1dKWFM2NTJCQ3h3S3ZRdXI5VHh6a1pXWUI4cURFTmw3SVkxWldUazZsd1poTXN5Z1VOMmtiTm02TXRqa2ZYZElQWDB2NjJFNzI4eDV5enRXTnQwVXRiaHlJbHJZNzN6ODN0M0hCRlFoeWFQcUVDM0U0MWZqLy9TRnFmaDlvTzhkSllyRjlBUmJRZUNkdjJuTExvYVVBY1JUNlI5YzB4T2hieXpUbUlqRVNpRXFUZHJTdmpsajlib1dneWtSU0xKOUFxQ1UrUy9keUV4SjZvT3pWY1BMR1dUSXVZWmRtWHZiMVdnOFNaYVVQY2tsYnBKcUxpM1JBaFBEZW15dHdwcWQ1VmRaNzUrc041QzFRTExvLzFXODJIM05zcGROZ24zR0F0ZFRjLzJ1RU1RYVNxSmFXb2NONHAyYTYvL0RzaVJkT01XeWJrWTZUclRZdEFaOGNsRFdJeTd0MDBmbnlKemVFTVRYTmNITDNzaXVBRVNlS0V0SkpmM01sSSszeFBHVnRqTGFPbVp1UDZFdVZMak9ZeEYrREVHemN2WEQ0aTdwQkFIc2c5UzZ5QTZsMjduWlAvN09MSi9kbHRkbjVxN21YN1o5d2hDTFJtLzN5Nk11WGo2ZTFmU1M1UjlSMi8xRGliTFp5VGZZdTZBWHptU3EzbW10a3YvNjEwYnQ2WksyUGtXYjU4SGxubmhOUzBGUzJqY1dlNVQ4bXZNQXJqQ1Nib25DNWhuMDVzTTlFbkZjWlJkcnkxUHUyK2psNVZxclhnSUJrMXB0dXZRZ25XMFVqVW1vNTh4aGZsT0dLdU9KN2plNnlWYnRyalNSSHA1NGpxWWJTVGJvcW12b1BKRW82T1JycGRoTm5zQWtIcnRZNGJKVnpsVmw3YnFZQlZ0Y3J0QThubFlhUmFYeTdUSFluSks5Nk9LQ2lRcUl6dTZmN3MwSjRvTjJqb3gvMFNLZ09TZnM3Z0wwMlE5QjVPQW83RC9pVTErdHZ2NS9qSitEbWJBai93cGNmcHVkSXJNUk9pTkpIdFV1TmREUi9EVGV5UVdCWGJSQ1JSeDN2WHF2K3R2M2E5N1ZVaHFiSSs2d1RmcVo0R0d1YWFTNkZPc1dSZTRCTVA4Vm9lc3VPMDRwRUZtYXN3cWpWZmpWdWJvd0t2N3EwcGZ2eDlkRHc2WXM4RWJzL2NKNmcwVWNDRGdyL3VpQzJmNU41dVFMQmFRS01hNUhVS2FCMmZmanUvMzZOU1dJWmlXMHYwYSs3ODVuK3U5MWFWVE5wTzJTYkw5bkNqV2t4L3l2NWxuSDFMcWltWitJQmVaVzNGTlJuWmdWbmZxYzUrTDZtR0UwbFJtKzFhb2VCYUZVUmVoNmp3cW42YjVFM2I3MXQ3QWxxUStKOWZqVnJnOWxPdlJQeElvclJCOTMrUlRqUXo3YW50OVg1c3YxZVplVEZQaXhkbWtLdFAwbEJOL0o1NHJjTmZoOWZjK0k2L1BnL1dvTFAvOGNkbis0Vm1vbC9id2ZTdE1pcVA3SUQvN3pBUC9qdXExYytsWGhVSGh0WFEyMHB2TDl5SWNPR1VYL25ERGZjeWcvQVFqZGVQMTdZM242eWVYMVdoVHhja0FCQllWZzBrV05DZ1FTMERBQ3c4Y2JBZ0ZoSUxKVTZjS05EaHhZR3BURkNreU16alI1QWhSWTRrV2RMa1NaUXBWYTVrMlpMWmhRdUlZTVpFVkJNUk1wdzVkZTdFYWRQblQ2QTFaMzZjR2RTb3paa3dqeDZGNmRKcHk0a050aGhFUlVVaFI0b0RVR0VjYU1VQjFnWlZ1STRkV0dXaWxiRllTbUNsYUpIc1FDMWZLY3BkK05UdVhieDU5VHBWV3RRbVQ4QThseTV0U3BUbTRKOUpEeU1XV25qdjQ0a09IRmE5eWhhQUNZeFoxbUk5TWZYdDJJMFMzV1lPYlRuTFp5eHNUMHg4M05yMWE5Z2xsY284SE5oMi8wN0dRWWQ2OUp1YjltemZ0R1ByblVqaVl0VUdsZ0dncFRxRkxZblJuekZ1U2I1d3dHbXlXcXhNTVVGM0luYXVWTEJXcmp2Yy9IbjBLLzM2dmQwK3VFL0h2WE1uZmI4N3ZVdUtVN2hpT1VGZVlvT3RDUEpxUENxa2t5NDFpUWJRd3NDQklxSm93WXMwd3NxNzh1Nno4TUx6ZXB1dFBmZmUrODJ3K29EenpURU1WNktJT1l4U3dXSUtDaHRhUll2U0tETEJNd2JmTXVzL0NBMTBNTUVjQzRxTEl3YzI2NmhFSW92TVM4U1pPT3pRdy9oRVJFdyt4dXd6RWlXS3FMQ3lDaXl4dEdKTEs3RHdVc2lGVm1UTEFTdFNNVE9WR3Q4U1R5SUgwRFF3bFIydG8zRWdCR1YwamkyUEFKaHlUejVsVzR5Mm01UU16TVBHTHVETnljR2dUUCtVeEQ1TFV1N1JxQ0JWYmdCS0IyamcwZ1ljME5RQkVqcnR0QVJRU3pCaDFPNG1LbUVLVksyOE1rc3V1L1RTaXVyK28zSE4vR2lGdEZGY3A0UXlTVUVIWmJMSjRCUmxpdEZjUjVMMFdHU1RWWGJaUndHVWtGbXNpcFgyUGtWaDZ0WFhYdzM3a3pCRWh6VjBXa2VoRlhkY2NwWFZ0RnlPd0ZYM3RXNTV2UlkzUWo5OHFWdWpoTldOMkhVL1FuZGZmdnYxVjg5OEE3YkxYbmZmamJjeEVPZmJ0bDU4QlhicVVWei8zZGRoaWxXeXQ3RjNlenBZdUVNWEJ1cGkrQnF1R0NyTFJnNEp6M0Fuc3BSVEVoendEMkNUVFZZTTVJSUYzZmkzbVJmMU9ER1JZMVlKWXArWlNkY2tpancxdXVVaGc1NTJacWJwRGRuZ201dmVHZWNuZTFiLytxUmpmV2FOYUpXUE5qcnBxL3VVT3VjUkwrajE1c1pDcnBZK2JxME9PK1dzUjRhWmF6YTk5cFM4dDhWV0RPMUNsZVFiVUo3SHJ0cnR2STJGdHZDczdMNGI3TUl4WlB2dnZtMkRIUERBbVI3ODI4WkpGamRzaWhwUXZOTllLOHpjUXBBUFZneGJ2a3VmdXZMUkgyWXI5RnRqNXNqenp5bHMvVUtuTng2cVptUW0veTMxcEc3SGIzWlBIWUFkYUlxSi96ek91WVVmcnZSNGR5L1k5NzFORDk1NXphMWorZWlYa2MrWG93RnFIeHI3NTNPUHZrbHJlNS9jOGhDdko5L0V1UlR2WHRMdk9WTDhlTkhmYnczNjlrUGkvMWVhL0k5cCtzc2VBR2huTndxUm9BSHprMGo5d0xJOUVqQXdmd1RFeS84VVJxTEgvUzJEWStNZ0JiTVgvNzdsWmNWNzZuclVBTTVGUHc4ZXlYekJrbElHZ2Vja0RzNHNoYTZUeVBJaUdEZUJMVXNCQWxET0RBZTJ3Z3RpYmw1QUxKdXdwT2MrSHo2bGFPTERZY0NVQlFKUlJORU9UVGdDRVlZUWdnNHNnSWZOUzJKS0xNZ3dScmt3YWpRalhCZC9WcHpQSlN0NXhjSGZRb1FRUlRqR01Zb3RZSndaL1VURXlvVVJqMUVTNDhmS2FFZTZMUVNDbm1wanlSeldOZEJSUkFCSGtLTWNtUUFCbEFIeWprQnNta2krZUxraW9pU0dVcUlna0l4V1NJNFFvSUdIVEZBaUp3S0JKalF5am5Gd3d3c01LY2xKYmxJeEpMbWt0L1lvTDIzSmNwWXBuSkFDSlJVQkpOUkJGQ3dZcFJPamNzT0pRRkdWVWNRREdzand6QjR3YjJ1d3BLVXVUMUxMZS85aEUyY3hiSnNQbFVXQUdNQUFEbmlJSXpFbkNLNjUrT2VOeXhURkhNTHdUSGlTZ1FjR2VDVTFxNGxFVGQ0U2pLdTdYQjkxNXMxSEZTQUZNSmhESHBZSmcySTZFQ3VMWktjbzlnQUxXTEFobnZEa2dTZ2phYy9INk5PUDJ2UWR3Z0JLa1Fxc0FBeHlNR2hEUllIUWM2SVRLeHl3QXp2ck1BdGg3QUladzVob1BHMXdVWXlxa0o4NjQyaEhPZG5KaFJnQURYSVFwa25qaU5LVVNnc3JJV2dvSFd5QkUxN2dSQmc1d1VWTlZ6QytuS3B3akUzcEtmV0V5TXVGeE1Hb2pVUXFGMGs0a1FYY1labDVRRU1zZGhJSlN1akVERFVOUXdycW1GV1hjQlNKWFlYY0gxc25FUmlNVlk1Sm1LWXhKOElCVmJxVERMYXdSUzV3SW90R2xFSC9FY21BeFNKcUNzOGNVQ0NoZU9XTFJuRm1TYzk2dFlzU2lZQmc0WWdId201V29RdjVRQnp4OEFWNHlrSVpVbjNETVF6UkNHUXdBcDZTa0doTjZXbFd6cXBIb3ovdFdFY0o1ZGZSU1lRQVJXMWtLWHpSaTE3b0lRNWZHQU1aYmxEWUhGTEVCVkdFUTNYaHVRYVpKcU1Nd29nRUdkdzZWekk0QWllWDFTeHdnK3ZGNFlxTXIyZ2pydjRta2dSVmttSW5zWURuZFZWcldNREM5cktOWUFONnlaQUxYVEFpRXBPWXFqSXVxNEwvdmplZk8vWGpOVU9yUWVRMmJpSXZpT0lkNmhBSE5JeEJwbkZGeGlTTVlZdG4ramVwNjZJSUFYSncyVU1nUXhiUFpBTWtsREdNbmRDMHBpcVdjR2VQKzlXUnpOZDZRQ2JnUkZUd0JURk1WQmFBLzBreGR0Y29rUXBjVmhISXlFVXRpb0dNWkNBREZvcmdNazVnY2Rrd1JMakhKb2t2ZkNsczNQcStieUlycUdrYllyeVRxcEpoQjA1KzhrSlVjTmxiSUtNWXRZREVsQjN4VERNZ3d4Z0dubWdCeER6bUlPc3p6U0FSTWdDVE9CRWJUQlFXeU5pRkljcGdCak9zWWNwZnpnR2Q2d3lBRzlSMHlvcDRwaVNROFFaNEl1TVdsMzFtZTkyTDZFVC8yR0x6M1dPR0VTZVJTTWV6RnNZZ05Sa29ZUXhaVEZuTG5UNTBkaGRTQUZiRDB4YkdpQ2VCa3czaEZjUGFmMmNPbVhCRFN6WStQbG9pT0lqbkduQXlpWWthd3JISWVJU25LellSQ2lTYkRNclloYm9ueW1OcG05blIxcWEyMU1xbTdZVndPNTY3eUxNd0RFR0dNdFJDSjY4dzkvK25jMzFaWktEWTNmRXNlTHdUMWo5NjgzU1dGclIxM2lhaTc0a3VJc3VUUm9Za3ltQ0lTZWlnNGFSY0NBSGVpZkFadTN1b3pqUjB0QjAreEhuVFc1ZENwRGlSN2J0dFZxc1hHY0xRTFR4Rlh1dzZWK0RGOFZ5eWxuczcwVENnSVE0bHBVTUtXdjdxbHgvcXh6WW5zeXdUZmVhS3YyMGlPNmpwR3BaTURFWE10aEUrdjZ2Sk9GSUFGUXdkRnJqQVNYbmhPWVl2eklHY2NUd0YzcUplZFdvanBlSXluUEM5UHdvQUhVamFHTWpnTHhuQWk0eEd4R0lYYmlpNzJiRWkwS0hEVXd4ZllHNGpUUkVqcUVjOXZsbHZpUUE1ZjdXSjZHQU9JdDdGVTNQeDczZytGU2VTYUx6ajJTTFFHeXpkcUthd1F1dnZqczFGdTRhSXVSY2VSZEwvSUlvNzBBTExYKzcyVkI5N0J0dkx6VElNSFNzcFVwRjh6ZWRkNzFUWFBZVjVmenVLN0NHS3BWZ0dNdG93MGFjYVF4ZC9WZ1AwWFM4UkJTakJ0S080MGNoZnJzM3JhNVdQMUhjZVJlZ0F4MUwwSWc0bmZ5WXVKbUhnOG5NLzVUdWxWREl0VWRnaW9Mczl6L3E4V2RzcEJnd2FsYWs4WmhLd3kxS0QwRW11aWVpQWxqSkFVVWdBQVl3KzZTdVU5SUNlQjlTYUdwcTdSb0tESktzcE5mQ096Sm1JQkNBQ0RvUWpEa2pBdXlzdVdVTVAxU2xCMldFVEoyZ29PZUMvWjFLRE9IbEJBQkNBSVpqQk9BSUJHN3hCK0tPL2pDSVlIancvaWRqQXRRS0RlRklETU5Fd0pGUkNPYUtqekx2QmpnbkIrTk9MNmlrVUtNUWVqbGdBb3hxOS95R01FY1JKQUMrTUl5UHdRSmNUUTcyYXdnbXJKRHZpaUJZWUt6a2dBelZZalNaMG9pVDBRanNBdzBKOHYydlR3d2JFSnpQaUNQVXpxandvcXpETUxpWlFRaVhvQUt3U3czc2FNaytFallrUUFOT3F3MFZVS1FXWVFTTlFnR2dKUmJ3N256UjBSZmloQ0dWcXFEdFF4RHMwcGxvMHFpZkFSZk56d2dWMFJFL0VpZ1V3QXBOaUFrNzhRQlpiQ0JrMHFrM3NJVm4wRTFpTXhyM0FpaGF3d21VNmdnVlFSZ2RTcTRZaUFsYkVLV3FjTmpJVVJqSGtDQStZeElZU0FnUzhSRklpeFdYcXhYYmt4bERjdkhITUN6L2t4UkQ0UlpJVGdBWHdBQkJvQVNJb2dtZHN4WHZNcDVnN1NCcVNpQTV3eGhxa3g5VkNJWVdFTDRpYnlPR1pDTU1GR0FXVElnSTdQRVVBaXgyTHBNaE1Dc2tDQWdBR0lBVmI5RVhzQTBtU2xMZjVhOGtDY2dBOWFDaGs1RWVZOUNFU0xNT2JGSnFKZ0lLR0tvSnc5TWlkOUNBeU1zZFFwSWdmWENaMnRNbWh4RWw2Z2NTbURLU2tsS01uMkVlSWpNb1VjaUdveEVxNFdZSkdVb0tIRkVxdUpNcXhHY3RaQklCbWhDT09aRXF6ZEVxK2Ewc3FrWWhhdk1WT2hFdk8wa200aE1Fb3FrbTJ0RXUvbERDS0VBV2c3TXUvTEV6T29vaWx2RXJEWE15Y0dpSEdmRXlIRTBmSW5FeHBxMHZLdkV6WENBZ0FJZjhMU1cxaFoyVk5ZV2RwWTJzTloyRnRiV0U5TUM0ME5UUTFOUUFoK1FRSkFRRE1BQ3dBQUFBQXVnSFhBSWNBQUFBQUJBb01EQXdLQlFRU0NnWWJFd0FYRXdnQUNSVUFDeHNVQUJJZkFCMFVGQlFjSEJ3ZEd4WUdFUUFxSGdFakdBTXZHeGNOSndBT05CVXZJUUE1SndNQURpSUFFQ1lGRmlrQ0ZEb0JFalFVSENja0FDSXBBQ1l0QUNveEFDNDFBREU2QURZK0FEa3lGakFaSmpnV0ppa2tKQ1FzTEN3cUtDTTJOalk3T3pzckxUQktIaHhJTXdCVk93ZEpOdzFDQUR4VEZqRjZLemgxTlNoc09oY1hSd0FiVlFvZllBQWtid0JkUVFCb1NRVjBVUUI2V2hGYlVqMEZGMUF3TzBvSUcyZ0pIbmhLQVVWSkFFTlNBRXhiQUZSYkJGVlpHRlJpQUZ0c0JseDFIVWh4SlV4ckFHTnBEV0YwQUdwOEFYSnZGV2g4TDNZN1JGRS9RMGxEUTBOTFMwdFVWRlJiVzF0RVRWbGpZMk5zYkd4MGRIUjhmSHh5ZG50cmJuRnZhbHVLT0RlTVB5NkZYQVNNVGhxTVZSR01ZZ0NIWWd5UmFRcUlaaGFWYmhPWmN4eVhjUmlNUWlxTVJ5U0tiQ09jZUNhT2NDdWhmaTJpZnpDSkhGdUtLa3FNTVVDTUkxT0xGV2VMQkh5SEJuYUtGWEdNSUdLZ2VsWXFnQUF2amdBeW1BQXdsUWcycFFBOHRnQkkyZ0JFemdCTzdBRk01d0JVL3dCUDhBQ2tnemIvcXhuNXFEcXFpa0t0ajBtdWtFdXpsMWU0bm1HOG8ybkRyWHJCcW5URnNIOExJWVlOSlp3TUk1UVBKcVlRS0s0UktiY1NMTU1VTHRJVk1OMFdNdW9XTWVJWk52OFlOUFNNQUlHTkNvS0tHSUdZS28rcFFLR1JXSXlFaElTTGk0dUpoWXFVbEpTVWxKU2JtNXU4cjVHb3FLaTN0N2ZHc0lETXVZN0t0NHJRdjVmUHZaVEdnTC9Ud3B6Wnk2cld5S1hkMGJUZjA3amN4cnppMkwvaDFyM2l2OS9LeXNyWTJOalIwZEhtM2NqdDV0Yng2OS9wNHMvMjh1di8vLy8vLy8vNTkvTHo3K1VBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBSS93Q1pDUnhJc0tEQmd3Z1RLbHpJc0tIRGh4QWpTcHhJc2FMRml4Z2pYdGlZc2FQSGp5QkRpaHhKc3FUSmt5aE5ibHg1SWFYTGx6Qmp5cHhKczZiTmhSc1ZzYnpKczZmUG4wQ0RDcjJZVStmS29RMlBJcjBKWUtuVHAxQTFYbEJFZFdmVWdTdzVYbjBKb092V3IyQ1hycVJhVlduVXJGckRsdXpLVnEzYnR6U0xraldhVml4THVuQkZzdDJidDYvZmtYTG5Xa1Y2dDJ6THZ4MzN0a1hNdVBIRXdIUHhDczBxK0xCamhYd05LczU4dWJObmdtTWpWN2JzczNEbHp3TTNxMjY2ZWpIcTE0eERpeVpyOWlabDBYVWJ0OTZ0ZU1CbTJNRDlRcDR0MmFacDNLVDc4bFljWVBucTRORGREaWRlTytadDZzbmZPaitBQUlFRmxoWVFIUDlvN3J4cDlQTm5wMlBQbnZMNDdPcGh5eDlBU3g4QitlWG84OXVkU3Z3OS9KTHVyZWRXZVFBYzhOMEZHUUJSaVNXWmJLS0pKWlVBa2NGS0NEaW4zNFZCcWRjZlhZZlI1MkZ1RGdVb0lGaXQ5ZEdIWWdoc2xNRWxub0RpNG9zdmVtS0pEeHMxNTF0ckdPYllrNFliZnVqamh6akp0aUZ0SURxMTJ4K0hIQklJVy9OZHdDS01VRUlKeEFVV2RDVUFqanBtT1pPUVEwYm1ZWDgvVm5kZGwyVjl4VnVTU1o0WXdFWkFST2xtakRRZVlPVnpXdGI1RXBkazVra21rQ0oyV2VSUXpnbUM1aUU0ektmQkoyOG1hc2tGRlFJZ3dBSTNjbWJucEFEeXArZWxtSDZJS1pGUUVRZ0FJWU5pY0VHYmliNlp5VVpzUGFvYXBhd0NadW1tc083L2llZWxmL3JrYVZjT0dJS21xSmlVK3VZbU5YWTF3QUpYL3RicXNSbk5HdXV5eklMSlhrKzM3bFhEcmhkbzRxdWJtcUNhS3AzSWRrdVJzb29nSTI1LzRwWTdicGZtbnRzc2NzOHlGZTFlZ2g1U3dnV1dYQnNsSnRyaTUrMitEODJhN3JuL0JpeHd1QUtydXk2UjdkSzAyZ0FTMUlCRERjdmRrT1FFRndSaEw1U1hYSUFCZ2Z4Mm5KQ0lCUmU4eU1naC96dnlJdVllUEJwUXFrbmdoNjVvRG5MaWJvZ2NZc01GUGx3TTQ1UnlsdWZ4ejZENUsrN0pKSmRMOU5CRUozMnkwVXFqYlBEQnRjcTBXaUNEVmozemFvTWNBc2hHbStnTWlpZkJycVlDQTRvQi9YT2ZTSlBzTkRKTnI5MjIya2NqL2ZTNlVjTTBkZFY0MzlCYTFvVnMvMVNKMS9oZTBGb1dxMlJSdHRuOGdtczAyMmtYelRUY1RMTWROK1J6TjF0M1NxMzVnVGZlUzY2R1F5R0hVSnhCaXhkUDJlaG1LYXlpZWdxSEkzNXNuMVF0RHJmYWtxTk11KzFMdTQyNzVPV3F6S203cW1XOSthQ0ZMTGZtQlgvYkMrd0ZHNnkyaGVxcmNGR3NWNjYzQ252c1E5ZStOdU5PNTg3OTBaQlQ3dnZ2TnEwMjdmQlZPNWVpQnAzWUc0VEdLM1MxZ0JWYlhGRkY2dEN2UWtYcjFkZDVQZmE4NDkzdGNOYzk3YzNPY1FFY1gzRnFzaG9Kb0M5OXh2UGJ0VGl4RVN4QXFncXN5SjhHVjdFRi92VlBSOGR4ajl3R0dMN0lHYkIyMzB2ZytQNFRrOVU0NElHREtrK0tMc0FKWDczdkFscFFBU28yeUVNVWVQQ0QrZ25obVA5R2FEc0JDaEI4U2tQaDdoeTN3c3VocERYeGVtRG5JamlxVW5WaUkxTGdBZyszZUlVZkF2RThwbUdKdUdRak45a1ZNWUJKTkNIanNyYzBaRFF4WVM1cHpma2VDREg1YktSWGI2ckVScnF3eFMybVlnR1MraUlZWlNQR2NvV21jWk5ybTduZWxqUVROaEZhcmFFYStxNG1Rd1MxTDBxZW1OQVArdGpIL1FWU2tNRWg1RXIrVlpUSFBhNk5iUXhaN3RMb1JpLzlEem0yeXR6d0tGbWU0MWtzU25xOGdCYzR5VU11cU1DTG9FU05LRGNTc0xHVTdKaklMQmk3ZUlTZFdMYm1Cb0VBWFpvazhDNEF6T3NDbVlCU3RpNGdCVjdtRHhWWE1NR3FnaGxLdVJTeW1EbEpac0RJb3M1MGpXWk1zbkptTlhmREFCT1lnQUgxckFJSkxxRC9nUnE2eUJNMElnRXFNc2pKVkZ5QmRic2hKM0RNT2NxQ2tiR1ZBSVRvc3R6cFNtSWk0NVduZ2VROFd6TzJ6UVJBVkQ0SWhZdHVTTGcrc2lJTEtwZ2VieFFxVElaZTRKak1WT0F5MHdVdWRzbHpvNHFod2dsV2MwMkxuWXFiZmN3aElEM0Ywcys0RkprMWxlazcwZm1xSGprUmN6amREQlZXSVU3Vm1BQUxHN0hFaEVpZ2lnMXVnUXBrNDQwQTZtbXNvalltTkExRmFsT1Y2aCtMb2pOUExKUmFWQm1nQXZvUjFKT2JxY0lxZnNDU1hhb09GVm1vUWxoM013QUdvQ0FGaUsycWE4eUtHSWEyTTZreVRhdkFJR3NZamQ2S3JuYmxJU3BTSUFBQjNOT2VkT1VDS3ZiSlRTM2NiNmpMV1lBSkVNdGF4S3FVc2JFcGltUmhHbFBmLzUwelpMV3RMUENXZzlrdEVOU2JyT0RDWUsyMGhTbmt5em1lYmExeWgyc2UyQXJIVW01VloyN3BObHVIcnRWWmNJVHFhbnI3Mi95Rjg1NE1XQUN4T2h1cDFvd0h1UXc0Z1hMWFc5N21PaGN1YUkxdU1pbHJ1ZXBhbDFaUFhZdGlUcERaUG1aQnNWRmQyQUlPdTk3MW9wWjY3ODJMWTlzNXh1bkc2cmEwelZSMlQ3S1pLL0JTQ3pzTjhHb2V0ZG9DRnhqQUNFNndkR1FyWCtsZTE3WWxwdTJKUjhUQXZlaDFpMXRBcUlhRk5WWVRxTmZET0Q1QmU5MHI0ckRFOTZVMFZTdGI2Y0xnQnErWXhUTlJEUDQweUFXOFJtc0FVTzVzWnhkUVR4eGJXYmtIWG15UHdiSmdRMEtZbEE3V2szMkZMT0VKbTJRdkp0QWdLcXFnMHIxNEZ2OEZKNGp6bGVkTTUrV09jOHMrN3ZKRnMxSXkrdUlYeUVYZU02emlxbDFIcFVKMXJMQkNsdGt5Z0E3WE9RVU1lRFNkUWF4bFBGOUZsT2FpVDUrUFBPZ1VtN2pUWmlhSllyUjRCZVl5MnRGelBnRURpb1ZxU1JlNHpaVzJORlNPNm1VK1c1ZlRaUTUwcG5HTjVCYnVoUXFVWmt1a0h3MXJBcnZhd055UzlWWm9iZVF2MTVyWGNQVzBpYUZ0VTRVNUI1L1l6cmEyc1cwQ1dEdnF4c2RtcmFsRHJPejBRRGU2YUxrMXRmM2sxakhqTnN3WlRmS015ek9BenJhYXpvc21kN2xuemV4bTN4ckY3WGIydTVsRjZEUFBPMXJHYnEwSzFudUNmT3Q3MzA0WkpvUDlMQ3RBcDN2YTlXM3h3UWswQUhDemR1R3NOWUhEZVF4eGZvOW0ydXYvbHRXdWJhM1dsRmRicmhzblVLdFBBRjVJSmJSNjg0UXZaS1JOVTRwSGUrVUNCN1BMWCs3cm1KZEh5anRlNmM5bVBPSkRHbG5GUTJjMzBOM2Q4Nmk3Y3JkR24zZkhZcDVuKzFJZG93OEc5SjZEWG5XVlJTMi9GY242eHZjMXozcFQyUVFvWUM1SzBCNmtyNmNZbmdxVUw5bDdEdkNEWklYQ2FtYzZzcHhqZ2lwc2dRdXBhTVVyWUFHTVlEamU4YWdvcTBvS25oU2VQM3ZxUXlhU3JtdjlTS3lnNVltQkQvRGdXN01BdzcraThZOVB2ZXExSVBtVERPWXhscDg2V29ia296OXYzdWZzWmdaOXVCTDZxQjVyTlNmSXdpdFVUM3pWdzhMSkQ1ODg1UTFDOWNscXVuZnZEQk92bS8vdnZIOGU1cjF2aldjTEwzZFdxWVlCV29CRi8vSEgvL2cvQXJNOWY2KzgySXU4L3BRWlJ2cVEzWE9nY2MvdTF4ZTk5NFd2Z2hhc2dHYm9aZG43bXpFQXFFZCt4U2NNWFhSK2QzSjlDRUY5bTlkczhDYzB0VFp4OUxjZTlpZHZ2V2NGMEJONXFhSTZxWUNBMFlGZ3JURjhCRWg4cnlCanNSWVh1OGQ4N2RlQTZ2YUFsdkp1SytoOHhHUjJkMEYzSThGMUFxRVlKYVU2aXFFNlhOQjZ3VUVuU29aWFZ6Q0NxUWNNaHVPQk5TRjlMSWh5RHpoZnNUZDJZbGRmb3ZRWmlsRUZXSWlGS3BXRnlkWVoxVlNFR2dnQUtHQ0VqcGNLbE1adlB0S0VVUGVFVUNodExBZDltd0pQTm1nbWdxY2NHa1lGamdjTWV6R0E0L2NLL0FlRWFMaDNhaWlGVFBoWThLZE1aWFpkYzdnVkIwY2lBZitXYnltUWVqN1VGYWhBZm41NFoxMDNpRzFZaU95WGhpWHpaeWUyaUZlQlU4R0dFZGszVDU2bEF2cTNRNnRnZ2dDd0FPTDNlS3pYRlZaUWZLM3doNEM0YkRHb2lVejFJeXg0Y2NsVWNVY21pbEdCVTFWd0JTTjNpbGxYV0Nsd2pGdHdhTDJrR0ZxZ2VxK1FLbzhIREsxUWFsMm9GbEhJaXc0SWpONm9UaFZIZTZFV0gyeVJmMW1ZanVxNGpxcFRCY3E0akpGR0JWZWdCYXpvVGFvemlWMmhBc1EzUFZsZ0JjSDJTWmtZam1zb2lBSzVUbEJUam83WUZWcGtqMzMwais5SVk0OUNaUWRXV0RhbUFsUmdCVmxBand6WlJ4MjBGNnFJa1ZkQUJkNkdpUXEyaXdWWmRkMTRrdjl5a0o0aGJCdkpTVmxJQlNtQUF2WlVrelpwVDNEL2RtTXFrRkpzVVZkV1lBVlhjQVZaa0pGYW9BVmJjSGlpaFFxb2tBcXAwRjNRb3dYbHRZTXZ5WkFPNlRPeHBaSllpWlVzZVJrZU9aVmV5WkI3Y1hqUStKVVpPRnd2UnBiZWxJVFIwaGtwbVpWdXlXRFU1WVZzWVdGb1daZmZGSUNxbFFLcU9JK0l0NUVabG85MmFZL2pScEpzYVpKdmVaaEZSb1Z5cVpDQkdaaXplSFNHZFpFYXVVRk9aZ0pqMlpoY0JKRFEwWlpZeVlsdjZWVERTSXhHd2hhWGlabGVlWUJ0cDFvbjhKRnV0cENtdVVXczhGcEJaSmhaNllKdnFKTFlGU0FnVW9FSk9RQ3ZpWlphWUQ4cVFIUEpHQzFTK1pzYmhJc2t0NW0zV1p2UEozVGdXSkNnYVp1OFNZY0F3QURJaVptcGdBcGIwSTh5S1hMUmNwYlovN2xCcUJBcDZQRWhiL21jbThpWmNDbU1EMmlIWWppZThya0szT21kS29BQ0RyZGs4NmxCVG5aVzFJbVl6V21JREtocnk3SjhBd0tZKzVtZzBNTUZqM21kcGFtZ1AzaUNUUWQvdWtlYmd4aWc4emVnaVJsMkxja1c0cW1nKzRsWDJBbWlHL1JMRXNxTlFLS0Nia21RRW1paGdRWnFIZG9WZEVtaTh4bUdBRENqTktvNkhabDhzS0dodXNhaW5laWk3U2xoVnNnV1dvQ1pYUENUV3VDYU9TcWlPYnBCZjdtY0N5V2tHVXFsVlJxT2NTaWFUeEdXZGNrRkI3Vm9BNllDVjFDUDh4bWhNdnFrR3FTV1V0cWo3Tm1HSzlxbWlFaWtSVXFKWDVrSy9rZ2dkSFdjditta2FLcEJ3eldiQXVtakRTaW9uMWhtcUxFWEQ4cExhMWFjcmYvQkFEaHFtbVo2bzMycVFhaTVwcTlCcUpzR3AxYzZpSVo2cUd6eGtrMDJraDMzblNQWkZReWdwM1pwb3RkcGw5d3BXb242a24rYUg1cmFpd0E2cXhRVmJRaDVvSTZ5a2NxSlp2cTNRYW5BQlZrQVZxcUJxbVFacVkvcVRWeFFCZmRwYzN2QkFGWEFwQytwbkxOcHBUQ0ltQTJtaVg4R0cyeXhBQXlwcW95bUF0TGFSOHVhWmNicWxYektrRG1VZEp0UmVPUEtTK1ozb2kxbHJVeUZyVS9YaE52S3JhYXFyRmttQUZUd3J2QjZCWkd5QUsvNmt2RUtBQmhvaitIMExpZHdCUVc3UWU0b3IvUGFoTFo2ZXhVclVlU1lxOXJSRlduR1NiMEtBRlZBcGw2cEJhZzFWWGFKaXd6Z2xGdUVmSHN4TFBkVXF2NHFzbjUwWU5YNml4Zi8rNlAwdXBJVkJ4MXNvWi9KcVJnQ2NLNHZxYVlBdTVHRGxiQ2N4QXF1Q0FBbWNBV2l0VUZDcFJyK1dyVFFRNjAxYTdIMnVtdjRpcXM4aTZBOFZLbE0rNXFLOWFGVGlab0VxNmo0MkJVcGNLVGVsRU93TmdEaXlrdW9oU0dZT25aWkc0RU5LSXdmMkJVbXUwRnFLcW12aWJKMWlZOWt5MlREeFFEUDQwMzFtQXBaa0xaV0lyVDllU0dZV3JjWE9xdDZ1N2NneTBOYm9GSnMrNXFvd0k5a3VhTUNJTE1hRktXV3lVbGJZQVVwQUVoVVFLYmFlSVVjcVpuTWFhMEI5NTgybTdNWVM0SG93Ulo5Q3oycE1GekppcG1xcWdKa0diRUFRTHd3dVJjbndFT3BZRm9ta0hTdDY3dHNwbVI5WklJNUFxU0VTSjJlNktZRW1yRWE2eGU4L3d1eExxWlozMlZQMFRxeTNVcVdpaVcwRGRxN3EzQUZIZVVjMGV1RDRCcWZQS1NtSUtTaDI0dVNMcGlwM1R1ZCt0R1RURFk5UHZ1K1VZcG13V3RTMDBPMU1NWm9CV3VHTHBrL3h1c3A4N3NLdlpyQUFKYS9OeHVrNkNsMEwrcTlGeUxBK1NOakFzQ2tYTEMwN1NxMEdpUmpDWnk4WGJHOG5iUVhURHJCMFRLL1lKdTRHbVMxR295N21yaTloRnAvT2RLeithT21TTHNLVmNDdXFuRUNPTXhKcUFuREw2bFlMWndLMDFQRU5BeTBKNkIvVklERUpxc0YwN01BTW51dy9rTzVnYnEveUFUQ1FheTIrYU5ZSGN0Qmp1c2NBNEJCOExxQkwybWpCWXVhS0pBL0gzdWRZaXF0cVpERnEwRlEwaVBFNGl1eHM3dkJsUnVkaFVxQjMvL3JHR3poeERzS0FHeWJ4OWRwQlVWcEJXM01zWjI3UmFoRnVrR1Z2bjFFdU5CVHhTcndzS3ZReHp2V3VSTThybHhnbm5hQ29YZnJiK0tZbTNYQ0ZuZThDcXlBbXZqenQ2YXFwekVtTmtYN2w1bnNUYmhZd0w3THBlKzdHY2lidEJ6b3h4N3F1eVhMUTlZN0thNzh5a082VEl1OG1HdXNxZ2xMYVZSUXgrUEdBQUJydklWYnZXeFJ4RG5zeWEyb0dNbk1xLzFYdGVnOHhMSjd2ZGhMemJkcXpaUVN3YXN3V00venQrRG5UYWt3dllvQnp2ZmJ5QytKV2t1c1FZclZ0d2UyenJ6MFc1RUtBTC9GQ3ZyTVE0UDFPb2hNejNGcXp3RDRpaHdveDJuYnpSdnBTNXN4b2t3bXgyRDVxWDJFV216N3lCQTlsUVIxWUpsc3ZPN2Jqdkgvdk1QR2hORVpIWDBLbUNXTXBxUG55RUdLd2NtY2xBVlpGcnlJdXBIVEk5Ujd3WW9UWE10ZmFZTGlxWmJFSEtuNzRpRTQ3WDRWSlgxYWN0UTdpcDBUVE16MmlBb0FSdEw1TTFoQ3ZVR0RCYkEyQ2owQVpzN1QyczQrdmE4OVZOT3RySjVaMjFaOXN0TUJ6QlphWktiWUNXQXQ3TThxcGFjeWR0Q2NwRmpCREQxZDNkRXlqSllQL1ZzZEtDeGJOTUZBb3ltSGFjMFlsWDU3M1JYUEU0WUxFS2tEY05iQ1BMNGFaTHdxUE1KenVVVnFDY05xNnExMUNkUDVzOG1hUzljV1RjWnFpTm16SjJZR3VwZ0FRRGhoS0FESzZjUmsyYUFGVElRYnFjMWJoSXNtQzY0TTdaVlFuY1pHcXNtRTdDMXNHTXNJRXlaR2thVzd6Y2kwV01xTS81YTJiajJWa1MzWCthT3E0OHhEeHR2Y3FxUGNxbk5ncDgxTHlybkdxNEJhQUF1dXdhUzkrRDBjRTFpZHJxS2xHZEhNck5BYURHeVBxT1diR21UZUcvbVlaSjAvanduREtrWEt5cW9ZdjdVWEtydmV0TjAvK2YwbDVFaHcyLzB0S1dodFlic0swMU5lRlQ2VmFWdWFNaGJlZm5UVTVCbkJCeWJhQkw0WGJQdmJmYVREbHFiaFlVZUYxOHdRa3RYaElOSFRxL0NYNVFYaDNtU0MwdnFYZ2IxQmlMMUZOeUlBcWpOY2h1M2NwSzNnZlZTcHlqYUI2NkhqL1MxMElBNEF6NE9MNVFYalJTN2pHb1NQN3cwOWVLWGlaazFWWkc2WEpraVhUZXhmRjY1UVdPNHNCK25mUVJPRGVENFJlNEdCT3hybWdRbXV4N25rR3luVlcxVFk2Zi9NRm1kKzJHMmUzcDA4M2VRRWRuOTI1enVlNTdjRzRxa1RtNm94NE43a1pFVWM0R3doNWd2YXJZbUtWMU1GcmlvT3E0MDkzK1VzNTVBT1NuaDM1NVRlRVhZSDRrNitDcGNjNVZQcFpPSko1Vk9wV09IOW1LUEw2NEdwVWp2MHlBVkwyZFN0MTFJaDZXVkdnNVhlZkhzdUVWeGF4VjRlNkgwdXdlRmJ0ai9OUThDdW5EUHQwaEt1UHdUZFI2cTY3Q25hN0hReFpIVytNaFZCZlQ2ZUdBTDgwRjJSMkZLdTZNNk03K0lOdWo5cnFwV3EzblBzWnJhTVdvR05qOTNpSHBxdGZvYVJlZTJPTU85dW9mRXU3NDZ5UTB1YjVQWUlZRGdzdUYrSlY4THR1OVBqWkIzdmxZK01uV281QUE4N3Q3VXR5d3EvOEdRQ2g3b05iLzdoNFM3L091MFJNYjY2bk9wR3Urb1NuZHBmK2NoUnJxckRKZDlmMmFCM3JGaGdEVDJzekNwSnhkOENnZkNjTmpDZ1NGMjVxcitWYmhHa25zK3dhNWNQYnVIay9aWDRxTjROK3F4Mldhbk51QmVCL2NnV2ZibCtoeWNhY2t4Um4zRlNZWWdhaDdBV25GTjJDZXBza1VHQmZLWm9XYW1vV3I5V1lwZGZIU2xIcnpxUnEvVFU5aDhpb2g3QitQWWNDaEUrU3ZNMTc1SUhlN3lzS3ZDcm9LcEM3L1hkcmtFNzN4dXArcXpkeXNBVmJUME9KaVlhZ2lmdGxJZ0ZtbCtDS3ZtVDN4V0U0MlNGYjQrUlN2SnRYcGNOR3V5cVFlVGtyQnBKYnFNcEQ0cXhYaG1SVWMyNEN2Tzd6WjZ3RHhGN2NjZHFXdnZlOU1nbzhMc2lISmg0VmNMb3ZSbWkvNzVGd1FidzNqWG5zdXB5dWIzaDdMU2h6NjdkSWNLWkVmOFJaay8wZGhuOXFxcjlqWWtLcUFYd0lNYnBLVDNTTUI3TnBqOTA2K1owSDV6KytMWCt0RnYxcHRpdGFycjUzRTdMcEkyWmZyOUYwbGlYc1BiZUtELzhtWmZkQlBPL0w1K2w2cGVobGhXbEMrNlYxZzRBSVIrWWY4a0FpUnFsaXc2c20vSGUrSHZ3TVAvc2VaditMMTk1T0h0VDc3enhVdXY3TC9uSTZ2M21hR21qdmYydDRsK3RtVWNrQlBPL3VKcWw2bGVsTi9YT1h3bjRrRHllRTZ5bm5vNldqK3phZ3YzcWRBdnp1WmEzdUtyK2RZZXpMTE1adDQ2V0I1eTU4b21QWGx6YXY0YVdhdXJVdkdUbGlRUHpMOC9EdVl0ZDZxOFFOYlZwUWFFYWRnbGkwbStYbS85Ny9WenZ0YWZabGZZb1kyY0Q4KzdKdzdqYWFRcUJVVElZRktwUjRneTUwQXFxbkRnYS9XZzV3ZUZPbmtuZk1RMlAyM2xiZnpDNmdINkdUb0NpR0w2L1JTcFY0c2hwZ2pzSS8yU0o2dlpvNHgzVDhPL1U5SEFhYlkrLzltRldkVWdSMUdnNTNod05vbHlBV2dLdzBtSlBsaWI0M3FWdk5nMy9ma0ZETUtzL2p1cGZFTVUvSkQyM0ZLUG0yR0pQb21vcUFNOFRxYTc5bFFCbTc1UXEvcFRpN0hoZEVEOWNmekNhNXhPNGNrdWhHTHB1ajlUdmxTWE9rTXE1QU0rSStWOTVZQU9POHRYajdPKzBnRzJKcXpCYW9jV3ZKMFkybWdBQlFPQ1dWUVVOSGtTWVVJdEFnU2U0UEVRVkVWVXFpcWxZc1VxWVVhUEdLZ3dCTUVqbEVRRC94bzBiV1Ezd21LcmtLaXNlbWIyRUdWUG1USm8xYmQ3RW1WUG5UcDR3TC96OHFVam9VS0pGRlFIOWVmTW5NcVpOblQ0MUdsVm9VS2xWanlMRmVzSHFWcUpNZ2ZZRUc3YW1TQzByUzE0Um1WYXR3QUZ0QmJ3VnNFRHVBZ1oxR1pqQWl4Y0ZpaE1uVXZ4TndjRGpDWlFNVlpwTkdKTGhBQzRTSjFhOHVLb3dBTEdWTFYvR2JCbnIxcXc1Z1Q0RnpaUXJVYXFqaDJZRmF0bzBzcStaWGQ4VW1RV3h4cFpyYmQvR25Yc3RsOWtJdWVoZSsxcjRjT0pnVVIvSHV2TnphTkdxcDJwMWZqVjE5Tkdza3hZdkx2Sks3NFJVZ0g4SHIzWXlRNExjQzI0Snp4RDdldmJ0bVNGUGJueHBhT3JUVmR1blBycTFlOWNpclpnL1NJWDBCaVJRLzZRQjRKTExMcjM2K2t1RjhjRGpMMElKTVR2dXN1V2N5dThxNS9ETHNDcWtKc3hNcENvQU5DZ0ZsMEMwcVVBVkJVS3hSUmRCdkJDWkRqbjBzTFFPYTd6dXhiQkV5cXRISDMvMDhVUWRZVnJ4dGlHUFJESkNwSnJMa01hb25MeVJ0UDJTMUtuSTRKSzAwa2dxdCtTU1FodG5oUEk1NktKOGNzb3VZY3RTcEMzVHZQSk1OOStzQ1NreXN5cnpTekxGekJIT3NkaFVUMDgwSWZRejBDN2xqQkkrNU83RU0wOUJZK0pUeUVVWkZXbXV1ZFI2dE5JWENiMFJ2ME14YmJJelN5RnQ4MVBNMGxyZ3h3VW9GVFZWOWpqTmo5WFR2dHhzd3dwVmZRazNXaXRMU3dBZ1RUaFZ6VnQvemN6VjZJVGxpbGhEelZRMU4yQjd5blZYdkhydGMvOVphWHNpOXI0d2l6MTJWbW1WblRZbnRaekZTd0JIdXlVM3ptdjFzN1BWWThzRjFUWjJVelFRWEJQRWpmWmRlNnMxN2R4aFA3UzNYWGY3bFVrdFhjRWREK0IzOFVWM1RFUVRCZmc3ZzRsc0ZseGZINTRXWWM1aVhUalJDOTRONytHMUJMakwyWWtwQnRaaXF3N04rRlYrWllxdjBvNE50bTJBa0UwZG1XUmFUY1p4NDVkd1ZqZGJaT0hNdFZRVEdGaUEzbkhadlUzbUhvbEcxZWFiOVQwWldaN3I4MW5STjlPYXVVZG82eTFYSktNOUtyWG9mNTFPRmVxb3JkNTVhcXBwWEJsb3NKMzltako3UmFwclFMTExUbGRXdEdOU08rV2YxL1JvQUhuVDR0aWpnUmw0a051N0t6VWJSK1g2UnZSdktpT1ZkMnNXdS9Zb1pBYmlYa3ovQkJDYVhqelF4cVdTM056UkY5NTc4cmZCNVJ4emhrQzIzS01PaWhDbDlqeUVTS0RtME0rRVhFcWR3OEk0NVJyOVhIMVh3VURmZHJHMUVvREJpZHFmZng2SkRvN2VuY3JlVmZieTlFeC92L3AxY0dQbkdsamNQRUFDZXZPaGR3S0d3cW9mVlB1aVNxZjJlbG1KZnoxQklCTVAvOWZsaDhqamZQL05KOExsMkljaytVbUhPTUVUM2xYb0p6QzZESTF6dXJ0VldqNlFoUDlWRUE5TitFREJCamdrOTcwdmRkbnI0TVc0NXlhMlBPQTdjU0hjdEVUU3Z3cWFEdzkyWUVNWjNIQTg2bTFRU1huVG0zdm9sREg0SFlraE1RQ0REa3lZbTdqRXJWc2lnVUVMYS9mQ0dKYkJpVEpzUUFwdEtLRUNHdkNHQ0FTVG5qeHloOXJSZ1FZVS95RFFFUmVEaC8rOWtBKzVZSW91R3ZIRU1xQWhkbE1FWHRWUVU2Z2VGbWVPWUJvaGx6ekNBdlBOWVFaZ1RJOEtQYUlFRjhKUURzVmdpaVI2Z1l4ZXNMR05CcEFpSEpVaXgrUFE4WU02eEtLMThxZzZoc3pCZjNlUUFTQWRKa2lCUUlDTUwyekRFMlV4REdVNFJSZXhZQVFiMFVDQVNFcVNaWGZFRmc3elZVZitoUENTT2hKSkJGcVlCeGxVQUZETEVna2RVdWxJWEJSREYweFp4aU1pd1pSanpPS0pzNnlsTGQ5VHhVNzlrb3E2UEJzSlJVSklKWXBDQ1N3WUpUSVowZ0pIT3ZFUlRibUZHbTVSaGwwMDVSRlBOQU10SVdoRGJ1SnhrNWRTMkw3RTZSRVhzTENjb3BnRE9oVW5Qb1lVb0oxT3ZFVXhIQkdKWStDaURPK1V4Zjg4MldpR0FtU1RuK0JNb08vKzZhSU84aEpGSXFtQUU4UEF4WU9LNGc1TGtHTCtrc1dRSFR3MEVwRklReUxVVUlZekxNT2lEK1hvUHRrWHdqdTE3VWdsOVdhTFJQSUFSN0tCcFFlVndSRGxWamlCc05PUnNVQkdMTmg0QzJTODRZbXgzR2hIWlRyVWdJWTBaMXhDNmtpQjZaRUNpT0doVGkyRktVeFJRVHNZYzZ6SkE0QkRIVG5OV1BTMXIxbE5oQk94U2d4SGlrR3NVNTBpVVMzWnZyTHVVcTB2TWhBUEh1ckVZVERsRi8vTGd3dHFLRWFCMUpTTmNXQU9VeENKakdJOFZKKzJWQ3dlZWRmWWhKMHBMVHBvNXh0Z2lkVmVjQlVaL3B2Qlpqa0xBS3V5RVpaT1RBUXlKUEdHaVQ0VEdmZHM1L29rbWRxZXJaYTF1ZXhTV2x6LzBFNUtFQU1adU1DcVUzamh5ZWZSUVlNd0U0aGVKNHNMWlp6QmlXcG9wUzRlS29hN2hvNjVlbnNzUUo4YlRqMml0SjJNU0dRajBrQ0xwamdDR1d0b2d5ZnZBQUhka3Nzam5yMnZjSi9vWDJQc3RKMDdhTy9pM3V2WStBSzB1ZlgxeUFQb01JWjJCbmNTWlVpREl5UkJUV1NBdFEwS0ZhREgxam5aV3h4akRVK0VCRExXK0ZBZFJGakM4L1diU1ZzRVVxUG9tRDlxS2NBZVJFR0hSbWlWamJ2d2hSTnBJUXRIdExLclR0UnNnUTNza1pRNk1yaldaS09ESDVvREc5OXR3bWVyc0k1NDdMdm9Sb3FsZVJqR01od1o0emc0RVJmR2NNUXdJdUhFR2t2WmRRSWhBR3lkMkF1c3RubXk3V3hCbDcwOFpuLzZpZERTQ2ZPRVJESUMvejFBenluRXlFVmZsUkVKQitOWHZXVVF3M2R0cGhaMk1zSzZ4LzB6b0FWTnRrd1dOYWxISGJPUEpTU1NKWmd2cTdYQVJTK0trUXluT0hNV3lDQnNHUWc4NmltTEJBSTdlSU1zZXZIaFVMUFJyb2hGYlQreEp5aW9xWHJWSGhHQytXemgxU2VlSVE3VHBJVXVqTkhLWTVUaDJDbSttMXFtVyt4MlNsV2JmS3RrTjArZHBHc1p0Y3dDSWNMNXd0QmhVSmNoeHNxSU1xL3ZMQklLZ0tFTy93WjR3QVBPNGNPZWV5YVU5Tm1uWE5XeTdzSDdmSE5vWnhvVTdFUlp1RUtvRkZ1ZUVBeGFUaWZxRTlrRzl3bkNVYU9xZFdFSk9MUTdIeG1xN1loSklDTVgrSHpRN3RUQ0FaUzNWQlNqdUlLbVFhNFRUNVVMT1p6VVRjMmhCd1luU3YrOEtjcmdzNjR2RGw2QkpNQURRaWlmelo5WGl0cm9lK2NrVzNlRXdoTjE4OTNoaVk5QVkxTjY4WUtsTnl3QklTaUM4NlIrdmxOVUhkeFhoenRrd2NOMTgzSDRpV3J3cThYTFhyZ0JxSDN0L2p0RlIrd2NkOEpqUjJBak9BSVU4b0NIUERpQkNVVWdBaFArUjRlSHVzR2pLZ1lBM2Y5dVBsWFE4TzJGQnoxNzBoSUZVb3hpODNsbzV4bFFzSGVrQ1VRRW0vOGZLVm9YZXRxM1J5UlFnUDN6bXZqRUhsd2V2QWw0UXU3UFZ3VGsxZDc0L1lHMjhHdG5Celord2ZjTkUwaTBsUSs5SWJEKytOZmZpVWNTUUVibDQwSGxaZUNEQ2F6ZmF3Vk0zM3dlR0R6MjFmOG5nUmpCL0tJZ09od0ViM1c4RW1IanVjZkRFNWlRdTgrdjMvK1ZWZktJOG51L09VQUQ5QmkvM1JJSUVOQzhGdEsvSWhBQ0dQZ0FEa2lBbVB1L0NnUUxqd2krOXhPRkNIaStmckdOQkJpQ0RCU0ZCaVFDQ0pSQS9EbEFDN1JBaHVDQUZ1eUFGK3dBRDVCQkQvaUFHZ1NCR3dTQkVOREJFQkNCSG9TQkgvekI2a3MvcXBxNUNRd2pGVVRDN0d1VVVKRTVOa25DSndUQUpSeENqRnNSS0xSQ2I1SEMvcnZDTGVUQ0x2VENMM3lKZ0FBQU93PT0iPg0KPGgxPldlIGFyZSBzb3JyeSwgU2NyYXRjaCB0ZWFtIGlzIGJlaGluZCB1cyA8OiggPC9oMT4NCjxwPmFuIHNlcnZlciBhY2NvdXJlZCwgc2NyYXRjaCB0ZWFtLCBSRVBPUlRFRCBPVVIgU0VWRVIgT0ggTk8hLCBvciB3ZSBhcmUganVzdCB3b3JraW5nIG9uIGl0Li4uPGJyPg0KPC9wPg0KCQk8L2NlbnRlcj5gOw0KCQl0aGlzLmRpdi5zZXRBdHRyaWJ1dGUoInN0eWxlIiwicG9zaXRpb246Zml4ZWQ7dG9wOjUwJTtsZWZ0OjUwJTt3aWR0aDo4MDBweDtoZWlnaHQ6NDAwcHg7ei1pbmRleDoxMDA7bWFyZ2luLWxlZnQ6LTQwMHB4O21hcmdpbi10b3A6LTIwMHB4O2ZvbnQtZmFtaWx5OmFyaWFsOyIpOw0KCX0NCn07"></script>
+<script src="data:text/plain;charset=utf-8;base64,LyoqDQpndmJ2ZHh4J3MgY2hhdCBmaWx0ZXIgZG9lcyBub3QgYWxsb3cgYW55IGJhZCB3b3JkcyBzYWlkIA0KKi8NCi8qY2hhdFNlcnZlci5mYWtlTWVzc2FnZSh7DQogICAgY29sb3I6ImdyZWVuIiwNCiAgICBtZXNzYWdlOiJndmJ2ZHh4J3MgYmV0dGVyIGNoYXQgZmlsdGVyIGhhcyBiZWVuIGxvYWRlZC4iDQp9KTsqLw0KLypGb3Igc2FmZSByZWFzb25zIHRvIG1ha2Ugc3VyZSB0aGUgYmFkIHdvcmRzIGFyZSBjb252ZXJ0ZWQgc28gdGhleSBhcmUgbm90IHJlYWRhYmxlIGJ5IGh1bWFucyBleWUqLw0KdmFyIGJhZFdvcmRzRW5jb2RlZCA9IFsNCgkiWm5WamF3PT0iLA0KCSJZWE56IiwNCgkiWVhOemFHOXNaUT09IiwNCgkiY0c5eWJnPT0iLA0KCSJjMmhwZEE9PSIsDQoJIlpHbGphdz09IiwNCgkiYUdWamF3PT0iLA0KCSJkM1JtIiwNCgkiZEdWemRHSmhaSGR2Y21RPSINCl07DQpmdW5jdGlvbiBmaWx0ZXJTdHJpbmcoc3RyaW5nKSB7DQoJdmFyIGkgPSAwOw0KCXZhciBiYWR3b3Jkc0RlY29kZWQgPSBbXTsNCgl3aGlsZSAoaSA8IGJhZFdvcmRzRW5jb2RlZC5sZW5ndGgpIHsNCgkJYmFkd29yZHNEZWNvZGVkLnB1c2goYXRvYihiYWRXb3Jkc0VuY29kZWRbaV0pKTsNCgkJaSArPSAxOw0KCX0NCgl2YXIgYmFkV29yZHNMb2NhdGVkID0gZmFsc2U7DQoJaSA9IDA7DQoJdmFyIHRleHRTcGxpdGVkID0gc3RyaW5nLnNwbGl0KCcgJyk7DQoJd2hpbGUgKGkgPCB0ZXh0U3BsaXRlZC5sZW5ndGgpIHsNCgkJaWYgKCEoYmFkd29yZHNEZWNvZGVkLmluZGV4T2YodGV4dFNwbGl0ZWRbaV0pKSA9PSAtMSkgew0KCQkJaWYgKCEoYmFkV29yZHNMb2NhdGVkKSkgew0KCQkJCWJhZFdvcmRzTG9jYXRlZCA9IHRydWU7DQoJCQl9DQoJCX0NCgkJaSArPSAxOw0KCX0NCgliYWRXb3Jkc0xvY2F0ZWQgPSBmYWxzZTsNCglyZXR1cm4gKGJhZFdvcmRzTG9jYXRlZCk7DQp9"></script>
+<script src="badwords.js"></script>
+<script src="chat.js"></script>
+<script src="adminchat.js?n=1"></script>
+<script src="screen-share-2.js?n=1"></script>
+<script src="confetti.js?n=1"></script>
